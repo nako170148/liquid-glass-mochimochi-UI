@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liquid × ふわふわもちもちUI</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: #e0f2fe; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 12px; }
+  .scene { position: relative; width: 100%; max-width: 560px; border-radius: 24px; overflow: hidden; padding: 28px 18px 30px; background: linear-gradient(150deg, #38bdf8 0%, #7dd3fc 40%, #bae6fd 75%, #e0f2fe 100%); box-shadow: 0 20px 40px rgba(2,80,130,.18); }
+  .scene::before, .scene::after { content: ""; position: absolute; border-radius: 50%; filter: blur(30px); opacity: .6; }
+  .scene::before { width: 180px; height: 180px; background: #0284c7; top: -50px; left: -30px; }
+  .scene::after { width: 200px; height: 200px; background: #a5f3fc; bottom: -70px; right: -40px; }
+  .inner { position: relative; z-index: 1; }
+  .title { text-align: center; color: #fff; font-weight: 700; font-size: 17px; text-shadow: 0 1px 8px rgba(2,80,130,.35); margin-bottom: 2px; }
+  .sub { text-align: center; color: rgba(255,255,255,.95); font-size: 12px; margin-bottom: 20px; text-shadow: 0 1px 6px rgba(2,80,130,.3); }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; align-items: center; margin-bottom: 22px; }
+  .cell { display: flex; flex-direction: column; align-items: center; }
+  .label { font-size: 11px; color: rgba(255,255,255,.98); margin-top: 8px; text-shadow: 0 1px 5px rgba(2,80,130,.35); }
+  .glass { background: linear-gradient(135deg, rgba(255,255,255,.42), rgba(255,255,255,.14) 55%, rgba(255,255,255,.26)); -webkit-backdrop-filter: blur(14px) saturate(1.7); backdrop-filter: blur(14px) saturate(1.7); border: 1.5px solid rgba(255,255,255,.6); box-shadow: 0 12px 26px rgba(2,80,130,.18), inset 0 2px 2px rgba(255,255,255,.9), inset 0 -12px 18px rgba(255,255,255,.16), inset 2px 0 4px rgba(255,255,255,.35); }
+  @keyframes jelly { 0%{transform:scale(1,1)} 18%{transform:scale(1.22,.7)} 36%{transform:scale(.85,1.16)} 54%{transform:scale(1.1,.92)} 72%{transform:scale(.95,1.05)} 86%{transform:scale(1.03,.98)} 100%{transform:scale(1,1)} }
+  .jelly { animation: jelly .8s ease; }
+  /* ぷにぷにボタン */
+  .puni-btn { border-radius: 58% 42% 55% 45% / 52% 56% 44% 48%; padding: 22px 34px; font-size: 15px; font-weight: 800; color: #fff; text-shadow: 0 1px 4px rgba(2,80,130,.35); cursor: pointer; transition: transform .12s ease-out, border-radius .12s; -webkit-tap-highlight-color: transparent; user-select: none; }
+  .puni-btn.pressed { transform: scale(1.28,.58); border-radius: 46% 54% 50% 50% / 38% 40% 60% 62%; }
+  /* もちトグル */
+  .mochi-tg { width: 104px; height: 58px; border-radius: 999px; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; }
+  .mochi-tg .knob { position: absolute; top: 5px; left: 6px; width: 48px; height: 46px; border-radius: 52% 48% 55% 45% / 55% 58% 42% 45%; background: linear-gradient(135deg, rgba(255,255,255,.8), rgba(255,255,255,.35)); border: 1.5px solid rgba(255,255,255,.85); box-shadow: 0 5px 12px rgba(2,80,130,.25), inset 0 2px 3px rgba(255,255,255,.95), inset 0 -6px 8px rgba(255,255,255,.25); transition: left .6s cubic-bezier(.3,1.6,.5,1), width .3s; }
+  .mochi-tg.on { background: linear-gradient(135deg, rgba(134,239,172,.55), rgba(74,222,128,.3)); }
+  .mochi-tg.on .knob { left: 48px; }
+  .mochi-tg.stretch .knob { width: 66px; }
+  .mochi-tg.on.stretch .knob { left: 30px; }
+  /* ぷるぷるカード */
+  .puru-card { border-radius: 44% 56% 48% 52% / 46% 44% 56% 54%; padding: 26px 24px; color: #fff; text-align: center; cursor: pointer; transition: transform .12s ease-out; -webkit-tap-highlight-color: transparent; user-select: none; }
+  .puru-card.pressed { transform: scale(1.18,.72); }
+  .puru-card .big { font-size: 19px; font-weight: 800; text-shadow: 0 1px 5px rgba(2,80,130,.3); }
+  .puru-card .small { font-size: 11px; opacity: .92; }
+  /* 水滴ドロップ */
+  .drop-area { position: relative; height: 140px; border-radius: 22px; overflow: hidden; }
+  .drop { position: absolute; width: 64px; height: 64px; border-radius: 50%; cursor: grab; touch-action: none; will-change: transform; background: linear-gradient(135deg, rgba(255,255,255,.38), rgba(255,255,255,.12) 55%, rgba(255,255,255,.22)); -webkit-backdrop-filter: blur(14px) saturate(1.7); backdrop-filter: blur(14px) saturate(1.7); border: 1px solid rgba(255,255,255,.55); box-shadow: 0 10px 24px rgba(2,80,130,.2), inset 0 1px 1px rgba(255,255,255,.85), inset 0 -8px 14px rgba(255,255,255,.12), inset 1px 0 2px rgba(255,255,255,.35); }
+  .drop::after { content: ""; position: absolute; top: 9px; left: 13px; width: 20px; height: 11px; border-radius: 50%; background: rgba(255,255,255,.75); filter: blur(1px); transform: rotate(-18deg); }
+  .hint { text-align: center; font-size: 11px; color: rgba(255,255,255,.98); margin-top: 6px; text-shadow: 0 1px 5px rgba(2,80,130,.35); }
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="inner">
+    <div class="title">Liquid × ふわふわもちもち</div>
+    <div class="sub">ガラスの質感 + 押すとつぶれる弾力。全部さわれます</div>
+    <div class="row">
+      <div class="cell"><div class="puni-btn glass" id="pbtn">ぷにぷにボタン</div><div class="label">離すとぷるんと揺れる</div></div>
+      <div class="cell"><div class="mochi-tg glass" id="mtg"><div class="knob"></div></div><div class="label">ノブが伸びて移動</div></div>
+      <div class="cell"><div class="puru-card glass" id="pcard"><div class="big">もち度 92%</div><div class="small">ぷるぷるカード</div></div></div>
+    </div>
+    <div class="drop-area glass" id="area">
+      <div class="drop" id="drop"></div>
+    </div>
+    <div class="hint">水滴の玉はドラッグすると液体みたいに伸びます</div>
+  </div>
+</div>
+<script>
+  function jelly(el) { el.classList.remove('jelly'); void el.offsetWidth; el.classList.add('jelly'); }
+  function pressable(id) {
+    var el = document.getElementById(id);
+    el.addEventListener('pointerdown', function () { el.classList.add('pressed'); });
+    ['pointerup','pointerleave','pointercancel'].forEach(function (ev) {
+      el.addEventListener(ev, function () { if (el.classList.contains('pressed')) { el.classList.remove('pressed'); jelly(el); } });
+    });
+  }
+  pressable('pbtn'); pressable('pcard');
+
+  var tg = document.getElementById('mtg'), on = false;
+  tg.addEventListener('click', function () {
+    on = !on;
+    tg.classList.add('stretch');
+    tg.classList.toggle('on', on);
+    setTimeout(function () { tg.classList.remove('stretch'); }, 260);
+  });
+
+  var area = document.getElementById('area'), drop = document.getElementById('drop');
+  var tx = 30, ty = 30, x = tx, y = ty, dragging = false;
+  function loop() {
+    var dx = tx - x, dy = ty - y;
+    x += dx * 0.16; y += dy * 0.16;
+    var sp = Math.min(Math.hypot(dx, dy) / 60, 0.45);
+    var ang = Math.atan2(dy, dx);
+    drop.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + ang + 'rad) scale(' + (1 + sp) + ',' + (1 - sp * 0.7) + ') rotate(' + (-ang) + 'rad)';
+    requestAnimationFrame(loop);
+  }
+  loop();
+  function pos(e) {
+    var r = area.getBoundingClientRect();
+    tx = Math.max(0, Math.min(e.clientX - r.left - 32, r.width - 64));
+    ty = Math.max(0, Math.min(e.clientY - r.top - 32, r.height - 64));
+  }
+  drop.addEventListener('pointerdown', function (e) { dragging = true; drop.setPointerCapture(e.pointerId); pos(e); });
+  drop.addEventListener('pointermove', function (e) { if (dragging) pos(e); });
+  drop.addEventListener('pointerup', function () { dragging = false; });
+  drop.addEventListener('pointercancel', function () { dragging = false; });
+</script>
+</body>
+</html>
